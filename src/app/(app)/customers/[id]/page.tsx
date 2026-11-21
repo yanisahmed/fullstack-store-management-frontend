@@ -15,7 +15,7 @@ import { useFetch } from '@/lib/useFetch';
 export default function CustomerDetail() {
   const { id } = useParams<{ id: string }>();
   const { t } = useI18n();
-  const info = useFetch<{ customer: Customer; summary: { totalPurchased: number; totalPaid: number; purchases: number; currentDue: number } }>(`/customers/${id}`);
+  const info = useFetch<{ customer: Customer; summary: { totalPurchased: number; totalPaid: number; opening?: number; purchases: number; currentDue: number } }>(`/customers/${id}`);
   const [date, setDate] = useState(defaultDateFilter('all'));
   const [entryType, setEntryType] = useState('');
   const ledger = useFetch<{ entries: LedgerEntry[]; totals: { purchased: number; paid: number } }>(`/customers/${id}/ledger?${buildQuery({ ...dateParams(date), type: entryType })}`);
@@ -53,7 +53,7 @@ export default function CustomerDetail() {
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
         <Card className="p-4"><div className="text-sm text-ink-muted">{t('cu.purchased')}</div><div className="num mt-1 text-2xl font-semibold">{money(s.totalPurchased)}</div></Card>
         <Card className="p-4"><div className="text-sm text-ink-muted">{t('cu.totalPaid')}</div><div className="num mt-1 text-2xl font-semibold">{money(s.totalPaid)}</div></Card>
-        <Card className={`p-4 ${s.currentDue > 0 ? 'border-marigold/40' : ''}`}><div className="text-sm text-ink-muted">{t('cu.owes')}</div><div className={`num mt-1 text-2xl font-semibold ${s.currentDue > 0 ? 'text-marigold' : ''}`}>{money(s.currentDue)}</div></Card>
+        <Card className={`p-4 ${s.currentDue > 0 ? 'border-marigold/40' : ''}`}><div className="text-sm text-ink-muted">{t('cu.owes')}</div><div className={`num mt-1 text-2xl font-semibold ${s.currentDue > 0 ? 'text-marigold' : ''}`}>{money(s.currentDue)}</div>{!!s.opening && <div className="num mt-1 text-xs text-ink-muted">{t('cu.includesOpening', { amt: money(s.opening) })}</div>}</Card>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
@@ -74,7 +74,7 @@ export default function CustomerDetail() {
               {ledger.data.entries.map((l) => (
                 <tr key={l._id}>
                   <td>{fmtDate(l.createdAt)}</td>
-                  <td>{l.type === 'sale' ? <Badge kind="warn">{t('cu.purchase')}</Badge> : l.type === 'payment' ? <Badge kind="ok">{t('cu.payment')}</Badge> : <Badge>{t('cu.adjustment')}</Badge>} <span className="text-ink-muted">{l.note}</span></td>
+                  <td>{l.type === 'sale' ? <Badge kind="warn">{t('cu.purchase')}</Badge> : l.type === 'payment' ? <Badge kind="ok">{t('cu.payment')}</Badge> : l.type === 'opening' ? <Badge>{t('cu.opening')}</Badge> : <Badge>{t('cu.adjustment')}</Badge>} <span className="text-ink-muted">{l.note}</span></td>
                   <td className="num">{l.type === 'payment' ? '−' : '+'}{money(l.amount)}</td>
                   <td className="num">{money(l.balanceAfter)}</td>
                 </tr>

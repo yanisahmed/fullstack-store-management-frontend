@@ -9,13 +9,14 @@ import { ModuleName } from '@/lib/types';
 import { useFetch } from '@/lib/useFetch';
 import { fmtDate } from './ui';
 
-interface NavItem { href: string; label: Key; module?: ModuleName; roles?: ('admin' | 'superuser')[] }
+interface NavItem { href: string; label: Key; module?: ModuleName; roles?: ('admin' | 'manager' | 'superuser')[] }
 const STORE_NAV: NavItem[] = [
   { href: '/dashboard', label: 'nav.dashboard' },
   { href: '/sales/new', label: 'nav.newSale', module: 'sales' },
   { href: '/sales', label: 'nav.salesHistory', module: 'sales' },
   { href: '/products', label: 'nav.products', module: 'products' },
   { href: '/customers', label: 'nav.customers', module: 'customers' },
+  { href: '/suppliers', label: 'nav.suppliers', module: 'suppliers', roles: ['admin', 'manager'] },
   { href: '/notifications', label: 'nav.notifications', module: 'notifications' },
   { href: '/users', label: 'nav.team', roles: ['admin'] },
   { href: '/billing', label: 'nav.billing', roles: ['admin'] },

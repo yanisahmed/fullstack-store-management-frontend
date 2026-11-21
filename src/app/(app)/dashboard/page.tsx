@@ -3,21 +3,23 @@ import Link from 'next/link';
 import { Badge, Card, Empty, Loading, money, PageHeader, Table } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { useI18n } from '@/lib/i18n';
-import { Customer, Paged, SaleRow, SalesSummary } from '@/lib/types';
+import { Customer, Paged, SaleRow, SalesSummary, Supplier } from '@/lib/types';
 import { formatQty } from '@/lib/units';
 import { useFetch } from '@/lib/useFetch';
 
 interface StockSummary { totals: { products: number; pcs: number; kg: number; costValue: number; retailValue: number }; outOfStock: number; lowStock: { _id: string; name: string; unit: 'pcs' | 'kg'; stock: number; lowStockThreshold: number }[] }
 
 export default function Dashboard() {
-  const { hasModule, store, user } = useAuth();
+  const { hasModule, store, user, isRole } = useAuth();
   const { t } = useI18n();
   const stock = useFetch<StockSummary>(hasModule('products') ? '/products/stock-summary' : null);
   const dues = useFetch<Customer[]>(hasModule('customers') ? '/customers?hasDue=true' : null);
   const sales = useFetch<Paged<SaleRow>>(hasModule('sales') ? '/sales?limit=6' : null);
   const today = useFetch<SalesSummary>(hasModule('sales') ? '/sales/summary?preset=today' : null);
   const month = useFetch<SalesSummary>(hasModule('sales') ? '/sales/summary?preset=this_month' : null);
+  const owed = useFetch<Supplier[]>(hasModule('suppliers') && isRole('admin', 'manager') ? '/suppliers?hasDue=true' : null);
   const totalDue = dues.data?.reduce((s, c) => s + c.dueBalance, 0) ?? 0;
+  const totalOwed = owed.data?.reduce((s, c) => s + c.dueBalance, 0) ?? 0;
 
   return (
     <>
@@ -31,6 +33,7 @@ export default function Dashboard() {
         {month.data && <Stat label={t('d.month', { n: month.data.count })} value={money(month.data.total)} />}
         {month.data?.profit !== undefined && <Stat label={t('d.profitMonth')} value={money(month.data.profit)} />}
         {hasModule('customers') && dues.data && <Stat label={t('d.owe')} value={money(totalDue)} warn={totalDue > 0} />}
+        {owed.data && <Stat label={t('su.owe')} value={money(totalOwed)} warn={totalOwed > 0} />}
         {stock.data && <Stat label={t('d.products')} value={String(stock.data.totals.products)} />}
         {stock.data && <Stat label={t('d.inStock')} value={[stock.data.totals.pcs ? formatQty(stock.data.totals.pcs, 'pcs') : '', stock.data.totals.kg ? formatQty(stock.data.totals.kg, 'kg') : ''].filter(Boolean).join(' + ') || '0'} />}
         {stock.data && <Stat label={t('d.stockValue')} value={money(stock.data.totals.costValue)} />}
@@ -56,6 +59,18 @@ export default function Dashboard() {
               <Table head={[t('th.customer'), t('c.due')]}>
                 {[...dues.data].sort((a, b) => b.dueBalance - a.dueBalance).slice(0, 8).map((c) => (
                   <tr key={c._id}><td><Link href={`/customers/${c._id}`} className="font-medium text-brand">{c.name}</Link></td><td className="num font-medium text-marigold">{money(c.dueBalance)}</td></tr>
+                ))}
+              </Table>
+            )}
+          </Card>
+        )}
+        {owed.data && (
+          <Card>
+            <h2 className="px-4 pt-4 font-semibold">{t('su.oweList')}</h2>
+            {!owed.data.length ? <Empty>{t('su.nobodyOwed')}</Empty> : (
+              <Table head={[t('su.company'), t('c.due')]}>
+                {[...owed.data].sort((a, b) => b.dueBalance - a.dueBalance).slice(0, 8).map((s) => (
+                  <tr key={s._id}><td><Link href={`/suppliers/${s._id}`} className="font-medium text-brand">{s.name}</Link></td><td className="num font-medium text-marigold">{money(s.dueBalance)}</td></tr>
                 ))}
               </Table>
             )}

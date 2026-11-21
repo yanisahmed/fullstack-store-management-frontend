@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
 import { QtyInput } from '@/components/QtyInput';
+import { CustomerPicker } from '@/components/pickers';
 import { Thumb } from '@/components/Thumb';
 import { formatQty, round2 } from '@/lib/units';
 import { Key, useI18n } from '@/lib/i18n';
@@ -20,10 +21,10 @@ export default function NewSale() {
   const [dq, setDq] = useState('');
   useEffect(() => { const t = setTimeout(() => setDq(q), 250); return () => clearTimeout(t); }, [q]);
   const products = useFetch<Paged<Product>>(`/products?limit=12&q=${encodeURIComponent(dq)}`);
-  const customers = useFetch<Customer[]>(hasModule('customers') ? '/customers' : null);
 
   const [lines, setLines] = useState<Line[]>([]);
-  const [customerId, setCustomerId] = useState('');
+  const [customer, setCustomer] = useState<Customer | null>(null);
+  const customerId = customer?._id ?? '';
   const [discount, setDiscount] = useState('');
   const [paid, setPaid] = useState<string>('');
   const [method, setMethod] = useState('cash');
@@ -49,7 +50,7 @@ export default function NewSale() {
         customerId: customerId || undefined, discount: +discount || undefined, paidAmount: paidNum, paymentMethod: method,
         items: lines.map((l) => ({ productId: l.product._id, quantity: l.quantity, unitPrice: l.unitPrice })),
       } });
-      setDone(sale); setLines([]); setDiscount(''); setPaid(''); setCustomerId(''); products.reload();
+      setDone(sale); setLines([]); setDiscount(''); setPaid(''); setCustomer(null); products.reload();
     } catch (e) { setError((e as Error).message); }
     setBusy(false);
   }
@@ -95,12 +96,11 @@ export default function NewSale() {
           )}
           <div className="mt-3 space-y-3 border-t-2 border-ink pt-3 text-sm">
             {hasModule('customers') && (
-              <Field label={t('sn.customer')} hint={!customerId ? t('sn.walkinHint') : undefined}>
-                <select className={inputCls} value={customerId} onChange={(e) => setCustomerId(e.target.value)}>
-                  <option value="">{t('sn.walkinOpt')}</option>
-                  {customers.data?.map((c) => <option key={c._id} value={c._id}>{c.name}{c.phone ? ` (${c.phone})` : ''}</option>)}
-                </select>
-              </Field>
+              <div>
+                <span className="mb-1 block text-sm font-medium text-ink-soft">{t('sn.customer')}</span>
+                <CustomerPicker value={customer} onChange={setCustomer} />
+                {!customer && <span className="mt-1 block text-xs text-ink-muted">{t('sn.walkinHint')}</span>}
+              </div>
             )}
             <div className="grid grid-cols-2 gap-3">
               <Field label={t('sn.discount')}><input className={`${inputCls} num`} type="number" min="0" value={discount} onChange={(e) => setDiscount(e.target.value)} /></Field>
