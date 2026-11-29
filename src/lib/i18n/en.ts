@@ -80,13 +80,24 @@ export const en = {
   'pu.discount': 'Discount', 'pu.total': 'Bill total', 'pu.paidNow': 'Paid now', 'pu.paidFull': 'Paid in full', 'pu.goesDue': 'Added to what you owe',
   'pu.updateCost': 'Update product cost prices to these costs', 'pu.save': 'Save purchase', 'pu.view': 'View items', 'pu.detailTitle': 'Purchase {no}',
   'pu.saved': 'Purchase saved.', 'pu.items': 'Items', 'pu.qty': 'Quantity', 'pu.subtotal': 'Subtotal', 'pu.amountOnlyBill': 'This bill was saved as an amount only.', 'pu.billNo': 'Bill no. {no}',
+  // customer edit / due / statement / whatsapp
+  'cu.confirmDelete': 'Delete {name}? Their past sales and payments stay in your records.',
+  'cu.addPrevDue': 'Add previous due (optional)', 'cu.addPrevHint': 'Adds this amount to what the customer owes now (money owed from before). Leave empty to skip.',
+  'cu.adjust': 'Adjust due', 'cu.adjustTitle': 'Adjust the due', 'cu.adjustHint': 'Use a plus number if the customer owes more, a minus number if they owe less. A note is required.',
+  'cu.adjustAmount': 'Adjustment (+ or −)', 'cu.adjustSave': 'Save adjustment', 'cu.adjusted': 'Due updated.',
+  'cu.discount': 'Discount / waive (optional)', 'cu.discountHint': 'Reduces the due without receiving any money.', 'cu.afterPay': 'Due after this: {amt}',
+  'cu.statement': 'Statement (PDF)',
+  'wa.title': 'Send due reminder on WhatsApp', 'wa.message': 'Message (sent in Bengali)', 'wa.preparing': 'Preparing the statement…', 'wa.ready': 'Statement PDF is ready ({kb} KB)',
+  'wa.download': 'Download PDF', 'wa.open': 'Open WhatsApp chat', 'wa.share': 'Share PDF + message',
+  'wa.note': 'WhatsApp links can only carry text. To send the PDF: on a phone tap "Share PDF + message", or download the PDF, open the chat and attach it with the paperclip.',
+  'su.confirmDelete': 'Delete {name}? Their bills and payments stay in your records.',
   // customer opening due + pickers
   'cu.openingDue': 'Previous due (optional)', 'cu.openingHint': 'Money this customer already owes you. It is added to anything they owe in the future.',
   'cu.opening': 'Opening due', 'cu.includesOpening': 'Includes {amt} from before',
   'pk.customerPh': 'Type a name or phone number', 'pk.none': 'No match found.', 'pk.clear': 'Remove selection',
-  'err.DUPLICATE_SUPPLIER': '{name} is already in your suppliers.', 'err.SUPPLIER_HAS_DUES': 'You still owe this supplier money.',
+  'err.DUPLICATE_SUPPLIER': '{name} is already in your suppliers.', 'err.SUPPLIER_HAS_DUES': 'You still owe this supplier money. Pay or correct the balance first.',
   'err.PURCHASE_EMPTY': 'Add at least one product or enter the bill amount.', 'err.PAID_EXCEEDS_TOTAL': 'Paid amount cannot be more than the total.',
-  'err.PAYMENT_EXCEEDS_DUE': 'Amount is more than what you owe ({due}).', 'err.NEGATIVE_BALANCE': 'This correction would make the balance negative.',
+  'err.PAYMENT_EXCEEDS_DUE': 'Amount is more than what you owe ({due}).', 'err.NEGATIVE_BALANCE': 'This change would make the balance negative.',
   'err.QTY_TOO_SMALL': 'Quantity must be at least 1 gram (or 1 piece).',
   // photos
   'img.photo': 'Photo (optional)', 'img.upload': 'Upload photo', 'img.change': 'Change photo', 'img.remove': 'Remove', 'img.uploading': 'Uploading…',
@@ -167,5 +178,5 @@ export const en = {
   'err.DUPLICATE_PHONE': '{name} already has this phone number.', 'err.CATEGORY_EXISTS': 'The category "{name}" already exists.',
   'err.CATEGORY_IN_USE': '{count} products still use this category. Move them first.', 'err.NO_PHONE': 'This customer has no phone number.',
   'err.NO_DUES': 'This customer has no outstanding dues.', 'err.AMOUNT_EXCEEDS_DUE': 'Amount is more than the due ({due}).',
-  'err.CUSTOMER_HAS_DUES': 'This customer still has dues.',
+  'err.CUSTOMER_HAS_DUES': 'This customer still has dues. Collect or adjust the due first.',
 } as const;

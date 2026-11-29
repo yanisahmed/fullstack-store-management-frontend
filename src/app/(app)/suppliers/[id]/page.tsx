@@ -1,11 +1,12 @@
 'use client';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { FormEvent, useState } from 'react';
+import { AdjustBalanceModal } from '@/components/AdjustBalanceModal';
 import { DateFilter } from '@/components/DateFilter';
 import { PurchaseDetailModal, PurchaseModal } from '@/components/PurchaseModal';
 import { SupplierModal } from '@/components/SupplierModal';
-import { Badge, Button, Card, Empty, Field, fmtDate, inputCls, Loading, Modal, money, Notice, PageHeader, Table } from '@/components/ui';
+import { Badge, Button, Card, Empty, Field, fmtDate, inputCls, Loading, money, Notice, PageHeader, Table } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { buildQuery, dateParams, defaultDateFilter } from '@/lib/dateFilter';
@@ -17,6 +18,7 @@ const METHODS = ['cash', 'bank', 'bkash', 'nagad', 'other'];
 
 export default function SupplierDetail() {
   const { id } = useParams<{ id: string }>();
+  const router = useRouter();
   const { t } = useI18n();
   const { isRole } = useAuth();
   const info = useFetch<{ supplier: Supplier; summary: { totalPurchased: number; totalPaid: number; opening: number; currentDue: number } }>(`/suppliers/${id}`);
@@ -32,6 +34,10 @@ export default function SupplierDetail() {
   if (!isRole('admin', 'manager')) return <Notice>{t('err.FORBIDDEN')}</Notice>;
 
   const refresh = () => { info.reload(); ledger.reload(); };
+  async function remove(name: string) {
+    if (!confirm(t('su.confirmDelete', { name }))) return;
+    try { await api(`/suppliers/${id}`, { method: 'DELETE' }); router.replace('/suppliers'); } catch (err) { setMsg({ kind: 'error', text: (err as Error).message }); }
+  }
   async function pay(e: FormEvent) {
     e.preventDefault();
     try {
@@ -49,7 +55,7 @@ export default function SupplierDetail() {
     <>
       <Link href="/suppliers" className="mb-2 inline-block text-sm text-brand">{t('su.back')}</Link>
       <PageHeader title={s.name} sub={[s.contactPerson, s.phone, s.address].filter(Boolean).join(' • ') || undefined}
-        action={<div className="flex flex-wrap gap-2"><Button variant="ghost" onClick={() => setModal('edit')}>{t('c.edit')}</Button><Button variant="ghost" onClick={() => setModal('adjust')}>{t('su.adjust')}</Button><Button onClick={() => setModal('purchase')}>{t('su.newPurchase')}</Button></div>} />
+        action={<div className="flex flex-wrap gap-2"><Button variant="ghost" onClick={() => setModal('edit')}>{t('c.edit')}</Button><Button variant="ghost" onClick={() => setModal('adjust')}>{t('su.adjust')}</Button><Button variant="ghost" className="!text-bad" onClick={() => remove(s.name)}>{t('c.delete')}</Button><Button onClick={() => setModal('purchase')}>{t('su.newPurchase')}</Button></div>} />
       {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
 
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
@@ -102,30 +108,8 @@ export default function SupplierDetail() {
 
       {modal === 'edit' && <SupplierModal supplier={s} onClose={() => setModal(null)} onSaved={() => { setModal(null); refresh(); }} />}
       {modal === 'purchase' && <PurchaseModal supplier={s} onClose={() => setModal(null)} onSaved={() => { setModal(null); setMsg({ kind: 'success', text: t('pu.saved') }); refresh(); }} />}
-      {modal === 'adjust' && <AdjustModal id={s._id} onClose={() => setModal(null)} onSaved={() => { setModal(null); refresh(); }} />}
+      {modal === 'adjust' && <AdjustBalanceModal endpoint={`/suppliers/${s._id}/adjustments`} title={t('su.adjustTitle')} hint={t('su.adjustHint')} amountLabel={t('su.adjustAmount')} saveLabel={t('su.adjustSave')} onClose={() => setModal(null)} onSaved={() => { setModal(null); refresh(); }} />}
       {viewPurchase && <PurchaseDetailModal id={viewPurchase} onClose={() => setViewPurchase(null)} />}
     </>
-  );
-}
-
-function AdjustModal({ id, onClose, onSaved }: { id: string; onClose: () => void; onSaved: () => void }) {
-  const { t } = useI18n();
-  const [amount, setAmount] = useState('');
-  const [note, setNote] = useState('');
-  const [error, setError] = useState('');
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    try { await api(`/suppliers/${id}/adjustments`, { method: 'POST', body: { amount: +amount, note } }); onSaved(); } catch (err) { setError((err as Error).message); }
-  }
-  return (
-    <Modal title={t('su.adjustTitle')} onClose={onClose}>
-      <p className="mb-3 text-sm text-ink-muted">{t('su.adjustHint')}</p>
-      {error && <Notice>{error}</Notice>}
-      <form onSubmit={submit} className="space-y-3">
-        <Field label={t('su.adjustAmount')}><input className={`${inputCls} num`} type="number" step="any" required value={amount} onChange={(e) => setAmount(e.target.value)} /></Field>
-        <Field label={t('c.note')}><input className={inputCls} required maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
-        <div className="flex justify-end gap-2 pt-2"><Button type="button" variant="ghost" onClick={onClose}>{t('c.cancel')}</Button><Button disabled={!+amount || !note.trim()}>{t('su.adjustSave')}</Button></div>
-      </form>
-    </Modal>
   );
 }

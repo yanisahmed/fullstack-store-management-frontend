@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { FormEvent, useEffect, useState } from 'react';
 import { api } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
 import { buildQuery } from '@/lib/dateFilter';
 import { useI18n } from '@/lib/i18n';
 import { Customer } from '@/lib/types';
@@ -11,6 +12,8 @@ import { Button, Field, inputCls, Modal, Notice } from './ui';
 /** Add or edit a customer. Checks the phone number against existing customers as you type. */
 export function CustomerModal({ customer, onClose, onSaved }: { customer: Customer | null; onClose: () => void; onSaved: () => void }) {
   const { t } = useI18n();
+  const { isRole } = useAuth();
+  const manager = isRole('admin', 'manager'); // only owners/managers may change what a customer owes
   const [f, setF] = useState({ name: customer?.name ?? '', phone: customer?.phone ?? '', address: customer?.address ?? '', note: customer?.note ?? '', openingDue: '' });
   const [imageToken, setImageToken] = useState<string | null>(customer?.imageToken ?? null);
   const [imgChanged, setImgChanged] = useState(false);
@@ -38,10 +41,11 @@ export function CustomerModal({ customer, onClose, onSaved }: { customer: Custom
     setBusy(true); setError('');
     const photo = imgChanged ? { imageToken } : {}; // null removes the photo
     const openingDue = Number(f.openingDue);
-    const body = { name: f.name, phone: f.phone || undefined, address: f.address || undefined, ...(openingDue > 0 && { openingDue }), ...photo };
+    const body = { name: f.name, phone: f.phone || undefined, address: f.address || undefined, ...(manager && openingDue > 0 && { openingDue }), ...photo };
     try {
       // when editing, send empty strings so a cleared field really is cleared
       await api(customer ? `/customers/${customer._id}` : '/customers', { method: customer ? 'PATCH' : 'POST', body: customer ? { name: f.name, phone: f.phone, address: f.address, note: f.note, ...photo } : body });
+      if (customer && manager && openingDue > 0) await api(`/customers/${customer._id}/previous-due`, { method: 'POST', body: { amount: openingDue } });
       onSaved();
     } catch (err) { setError((err as Error).message); }
     setBusy(false);
@@ -66,10 +70,9 @@ export function CustomerModal({ customer, onClose, onSaved }: { customer: Custom
           </Notice>
         )}
         <Field label={t('c.address')}><input className={inputCls} value={f.address} onChange={(e) => setF({ ...f, address: e.target.value })} /></Field>
-        {customer ? (
-          <Field label={t('c.noteOpt')}><input className={inputCls} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></Field>
-        ) : (
-          <Field label={t('cu.openingDue')} hint={t('cu.openingHint')}>
+        {customer && <Field label={t('c.noteOpt')}><input className={inputCls} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></Field>}
+        {manager && (
+          <Field label={customer ? t('cu.addPrevDue') : t('cu.openingDue')} hint={customer ? t('cu.addPrevHint') : t('cu.openingHint')}>
             <input className={`${inputCls} num`} type="number" min="0" step="any" inputMode="decimal" value={f.openingDue} onChange={(e) => setF({ ...f, openingDue: e.target.value })} />
           </Field>
         )}

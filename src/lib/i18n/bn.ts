@@ -82,13 +82,24 @@ export const bn = {
   'pu.discount': 'ছাড়', 'pu.total': 'বিলের মোট', 'pu.paidNow': 'এখন পরিশোধ', 'pu.paidFull': 'পুরো পরিশোধ', 'pu.goesDue': 'আপনার দেনায় যোগ হবে',
   'pu.updateCost': 'পণ্যের ক্রয়মূল্য এই দামে হালনাগাদ করুন', 'pu.save': 'কেনাকাটা সংরক্ষণ করুন', 'pu.view': 'পণ্য দেখুন', 'pu.detailTitle': 'কেনাকাটা {no}',
   'pu.saved': 'কেনাকাটা সংরক্ষিত হয়েছে।', 'pu.items': 'পণ্যসমূহ', 'pu.qty': 'পরিমাণ', 'pu.subtotal': 'উপমোট', 'pu.amountOnlyBill': 'এই বিলটি শুধু টাকার অংকে সংরক্ষিত হয়েছে।', 'pu.billNo': 'বিল নং {no}',
+  // customer edit / due / statement / whatsapp
+  'cu.confirmDelete': '{name} কে মুছে ফেলবেন? আগের বিক্রি ও পেমেন্টের রেকর্ড থেকে যাবে।',
+  'cu.addPrevDue': 'আগের বাকি যোগ করুন (ঐচ্ছিক)', 'cu.addPrevHint': 'কাস্টমারের এখনকার বাকির সাথে এই টাকা যোগ হবে (আগে থেকে পাওনা)। না দিতে চাইলে খালি রাখুন।',
+  'cu.adjust': 'বাকি সংশোধন', 'cu.adjustTitle': 'বাকি সংশোধন করুন', 'cu.adjustHint': 'কাস্টমারের বাকি বাড়াতে ধনাত্মক সংখ্যা, কমাতে ঋণাত্মক (মাইনাস) সংখ্যা দিন। একটি নোট লিখতে হবে।',
+  'cu.adjustAmount': 'সংশোধন (+ বা −)', 'cu.adjustSave': 'সংশোধন সংরক্ষণ করুন', 'cu.adjusted': 'বাকি হালনাগাদ হয়েছে।',
+  'cu.discount': 'ছাড় / মওকুফ (ঐচ্ছিক)', 'cu.discountHint': 'টাকা না নিয়েই বাকি কমিয়ে দেয়।', 'cu.afterPay': 'এরপর বাকি থাকবে: {amt}',
+  'cu.statement': 'হিসাব বিবরণী (PDF)',
+  'wa.title': 'হোয়াটসঅ্যাপে বাকির তাগাদা পাঠান', 'wa.message': 'বার্তা (বাংলায় যাবে)', 'wa.preparing': 'হিসাব বিবরণী তৈরি হচ্ছে…', 'wa.ready': 'হিসাব বিবরণী (PDF) তৈরি ({kb} KB)',
+  'wa.download': 'PDF ডাউনলোড', 'wa.open': 'হোয়াটসঅ্যাপ চ্যাট খুলুন', 'wa.share': 'PDF ও বার্তা শেয়ার করুন',
+  'wa.note': 'হোয়াটসঅ্যাপ লিংকে শুধু লেখা পাঠানো যায়। PDF পাঠাতে: ফোনে "PDF ও বার্তা শেয়ার করুন" চাপুন, অথবা PDF ডাউনলোড করে চ্যাট খুলে ক্লিপ আইকন দিয়ে যুক্ত করুন।',
+  'su.confirmDelete': '{name} কে মুছে ফেলবেন? আগের বিল ও পেমেন্টের রেকর্ড থেকে যাবে।',
   // customer opening due + pickers
   'cu.openingDue': 'আগের বাকি (ঐচ্ছিক)', 'cu.openingHint': 'এই কাস্টমার আগে থেকে আপনাকে যত টাকা দেবেন। ভবিষ্যতের বাকির সাথে এটি যোগ হবে।',
   'cu.opening': 'আগের বাকি', 'cu.includesOpening': 'এর মধ্যে আগের বাকি {amt}',
   'pk.customerPh': 'নাম বা ফোন নম্বর লিখুন', 'pk.none': 'কোনো মিল পাওয়া যায়নি।', 'pk.clear': 'বাছাই সরান',
-  'err.DUPLICATE_SUPPLIER': '{name} আগেই সাপ্লায়ার তালিকায় আছে।', 'err.SUPPLIER_HAS_DUES': 'এই সাপ্লায়ারকে এখনো টাকা দিতে হবে।',
+  'err.DUPLICATE_SUPPLIER': '{name} আগেই সাপ্লায়ার তালিকায় আছে।', 'err.SUPPLIER_HAS_DUES': 'এই সাপ্লায়ারকে এখনো টাকা দিতে হবে। আগে পরিশোধ বা হিসাব সংশোধন করুন।',
   'err.PURCHASE_EMPTY': 'কমপক্ষে একটি পণ্য যোগ করুন বা বিলের টাকা লিখুন।', 'err.PAID_EXCEEDS_TOTAL': 'পরিশোধ মোটের চেয়ে বেশি হতে পারে না।',
-  'err.PAYMENT_EXCEEDS_DUE': 'পরিমাণ আপনার দেনা ({due}) থেকে বেশি।', 'err.NEGATIVE_BALANCE': 'এই সংশোধনে হিসাব ঋণাত্মক হয়ে যাবে।',
+  'err.PAYMENT_EXCEEDS_DUE': 'পরিমাণ আপনার দেনা ({due}) থেকে বেশি।', 'err.NEGATIVE_BALANCE': 'এই পরিবর্তনে হিসাব ঋণাত্মক হয়ে যাবে।',
   'err.QTY_TOO_SMALL': 'পরিমাণ কমপক্ষে ১ গ্রাম (বা ১ পিস) হতে হবে।',
   // photos
   'img.photo': 'ছবি (ঐচ্ছিক)', 'img.upload': 'ছবি আপলোড করুন', 'img.change': 'ছবি বদলান', 'img.remove': 'সরান', 'img.uploading': 'আপলোড হচ্ছে…',
@@ -169,5 +180,5 @@ export const bn = {
   'err.DUPLICATE_PHONE': 'এই ফোন নম্বরটি আগেই {name} এর নামে আছে।', 'err.CATEGORY_EXISTS': '"{name}" ক্যাটাগরি আগেই আছে।',
   'err.CATEGORY_IN_USE': 'এখনো {count}টি পণ্য এই ক্যাটাগরিতে আছে। আগে সেগুলো সরান।', 'err.NO_PHONE': 'এই কাস্টমারের কোনো ফোন নম্বর নেই।',
   'err.NO_DUES': 'এই কাস্টমারের কোনো বাকি নেই।', 'err.AMOUNT_EXCEEDS_DUE': 'পরিমাণ বাকির ({due}) চেয়ে বেশি।',
-  'err.CUSTOMER_HAS_DUES': 'এই কাস্টমারের এখনো বাকি আছে।',
+  'err.CUSTOMER_HAS_DUES': 'এই কাস্টমারের এখনো বাকি আছে। আগে বাকি আদায় বা সংশোধন করুন।',
 } satisfies Record<keyof typeof en, string>;

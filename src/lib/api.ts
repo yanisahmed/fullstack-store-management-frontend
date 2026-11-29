@@ -38,6 +38,26 @@ export async function api<T = any>(path: string, opts: { method?: string; body?:
   return data as T;
 }
 
+/** Fetches a file (e.g. the PDF statement) with the login token. */
+export async function apiBlob(path: string, retried = false): Promise<Blob> {
+  const res = await fetch(`${BASE}${path}`, { headers: tokens.access ? { Authorization: `Bearer ${tokens.access}` } : {} });
+  if (res.status === 401 && !retried && (await refreshTokens())) return apiBlob(path, true);
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new ApiError(res.status, translateError(data.code, data.params, data.message || translate('err.generic')), data.code, data.params);
+  }
+  return res.blob();
+}
+
+/** Saves a Blob as a file on the user's device. */
+export function saveBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
 /** Picture URL for a stored photo token (the API serves these publicly with long caching). */
 export const imageUrl = (token?: string | null) => (token ? `${BASE}/images/${token}` : null);
 
