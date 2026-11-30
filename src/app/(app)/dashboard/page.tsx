@@ -7,7 +7,7 @@ import { Customer, Paged, SaleRow, SalesSummary, Supplier } from '@/lib/types';
 import { formatQty } from '@/lib/units';
 import { useFetch } from '@/lib/useFetch';
 
-interface StockSummary { totals: { products: number; pcs: number; kg: number; costValue: number; retailValue: number }; outOfStock: number; lowStock: { _id: string; name: string; unit: 'pcs' | 'kg'; stock: number; lowStockThreshold: number }[] }
+interface StockSummary { totals: { products: number; pcs: number; kg: number; ft: number; costValue: number; retailValue: number }; outOfStock: number; lowStock: { _id: string; name: string; unit: 'pcs' | 'kg' | 'ft'; stock: number; lowStockThreshold: number }[] }
 
 export default function Dashboard() {
   const { hasModule, store, user, isRole } = useAuth();
@@ -35,7 +35,7 @@ export default function Dashboard() {
         {hasModule('customers') && dues.data && <Stat label={t('d.owe')} value={money(totalDue)} warn={totalDue > 0} />}
         {owed.data && <Stat label={t('su.owe')} value={money(totalOwed)} warn={totalOwed > 0} />}
         {stock.data && <Stat label={t('d.products')} value={String(stock.data.totals.products)} />}
-        {stock.data && <Stat label={t('d.inStock')} value={[stock.data.totals.pcs ? formatQty(stock.data.totals.pcs, 'pcs') : '', stock.data.totals.kg ? formatQty(stock.data.totals.kg, 'kg') : ''].filter(Boolean).join(' + ') || '0'} />}
+        {stock.data && <Stat label={t('d.inStock')} value={[stock.data.totals.pcs ? formatQty(stock.data.totals.pcs, 'pcs') : '', stock.data.totals.kg ? formatQty(stock.data.totals.kg, 'kg') : '', stock.data.totals.ft ? formatQty(stock.data.totals.ft, 'ft') : ''].filter(Boolean).join(' + ') || '0'} />}
         {stock.data && <Stat label={t('d.stockValue')} value={money(stock.data.totals.costValue)} />}
       </div>
 

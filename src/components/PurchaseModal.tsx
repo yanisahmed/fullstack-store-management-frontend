@@ -4,7 +4,7 @@ import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { Key, useI18n } from '@/lib/i18n';
 import { Product, PurchaseDoc } from '@/lib/types';
-import { formatQty, round2 } from '@/lib/units';
+import { formatQty, perUnit, perUnitLong, round2 } from '@/lib/units';
 import { useFetch } from '@/lib/useFetch';
 import { ProductPicker } from './pickers';
 import { QtyInput } from './QtyInput';
@@ -85,8 +85,8 @@ export function PurchaseModal({ supplier, onClose, onSaved }: { supplier: { _id:
                     <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
                       <QtyInput unit={l.product.unit} label={t('pu.qty')} value={l.quantity} onChange={(v) => patch(l.product._id, 'quantity', v)} />
                       <span className="text-ink-muted">×</span>
-                      <input aria-label={l.product.unit === 'kg' ? t('pu.costPerKg') : t('pu.costPerUnit')} className={`${inputCls} num !w-28`} type="number" min="0" step="any" value={l.unitCost} onChange={(e) => patch(l.product._id, 'unitCost', +e.target.value)} />
-                      <span className="text-xs text-ink-muted">{l.product.unit === 'kg' ? t('u.perKgLong') : ''}</span>
+                      <input aria-label={l.product.unit === 'kg' ? t('pu.costPerKg') : l.product.unit === 'ft' ? t('pu.costPerFt') : t('pu.costPerUnit')} className={`${inputCls} num !w-28`} type="number" min="0" step="any" value={l.unitCost} onChange={(e) => patch(l.product._id, 'unitCost', +e.target.value)} />
+                      <span className="text-xs text-ink-muted">{perUnitLong(l.product.unit)}</span>
                       <span className="num ml-auto font-medium">{money(round2(l.quantity * l.unitCost))}</span>
                     </div>
                     <p className="num mt-1 text-xs text-ink-muted">{t('d.inStock')}: {formatQty(l.product.stock, l.product.unit)}</p>
@@ -132,7 +132,7 @@ export function PurchaseDetailModal({ id, onClose }: { id: string; onClose: () =
           {data.items.length ? (
             <Table head={[t('th.product'), t('pu.qty'), t('pu.costPerUnit'), t('c.total')]}>
               {data.items.map((i) => (
-                <tr key={i.productId}><td>{i.name}</td><td className="num">{formatQty(i.quantity, i.unit)}</td><td className="num">{money(i.unitCost)}{i.unit === 'kg' && ` ${t('u.perKg')}`}</td><td className="num">{money(round2(i.quantity * i.unitCost))}</td></tr>
+                <tr key={i.productId}><td>{i.name}</td><td className="num">{formatQty(i.quantity, i.unit)}</td><td className="num">{money(i.unitCost)}{i.unit !== 'pcs' && ` ${perUnit(i.unit)}`}</td><td className="num">{money(round2(i.quantity * i.unitCost))}</td></tr>
               ))}
             </Table>
           ) : <p className="rounded-md bg-paper px-3 py-4 text-sm text-ink-muted">{t('pu.amountOnlyBill')}</p>}

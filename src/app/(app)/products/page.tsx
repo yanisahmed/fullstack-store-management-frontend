@@ -11,10 +11,10 @@ import { useAuth } from '@/lib/auth';
 import { buildQuery, dateParams, defaultDateFilter } from '@/lib/dateFilter';
 import { Key, translate, useI18n } from '@/lib/i18n';
 import { CategoryRow, Paged, Product, StockMovementRow } from '@/lib/types';
-import { formatQty } from '@/lib/units';
+import { formatQty, perUnit } from '@/lib/units';
 import { useFetch } from '@/lib/useFetch';
 
-type Form = { name: string; sku: string; category: string; unit: 'pcs' | 'kg'; costPrice: string; salePrice: string; stock: number; lowStockThreshold: number };
+type Form = { name: string; sku: string; category: string; unit: 'pcs' | 'kg' | 'ft'; costPrice: string; salePrice: string; stock: number; lowStockThreshold: number };
 const blank: Form = { name: '', sku: '', category: '', unit: 'pcs', costPrice: '', salePrice: '', stock: 0, lowStockThreshold: 5 };
 const MOVES = ['in', 'out', 'adjustment', 'sale', 'sale_return'];
 
@@ -59,7 +59,7 @@ export default function Products() {
           <option value="">{t('pr.allCats')}</option>{cats.data?.map((c) => <option key={c._id} value={c.name}>{c.name}</option>)}
         </select>
         <select className={`${inputCls} !w-auto`} value={unit} onChange={(e) => setUnit(e.target.value)} aria-label={t('pr.soldBy')}>
-          <option value="">{t('pr.pcsAndKg')}</option><option value="pcs">{t('pr.pcsOnly')}</option><option value="kg">{t('pr.kgOnly')}</option>
+          <option value="">{t('pr.pcsAndKg')}</option><option value="pcs">{t('pr.pcsOnly')}</option><option value="kg">{t('pr.kgOnly')}</option><option value="ft">{t('pr.ftOnly')}</option>
         </select>
         <select className={`${inputCls} !w-auto`} value={stockFilter} onChange={(e) => setStockFilter(e.target.value)} aria-label={t('pr.stock')}>
           <option value="">{t('pr.anyStock')}</option><option value="in">{t('pr.inStockOpt')}</option><option value="out">{t('pr.outStockOpt')}</option>
@@ -73,8 +73,8 @@ export default function Products() {
               <tr key={p._id}>
                 <td><div className="flex items-center gap-3"><Thumb token={p.imageToken} name={p.name} size={40} /><div><div className="font-medium">{p.name}</div><div className="num text-xs text-ink-muted">{p.sku}</div></div></div></td>
                 <td className="text-ink-muted">{p.category || '-'}</td>
-                <td className="num">{money(p.costPrice)}{p.unit === 'kg' && <span className="text-xs text-ink-muted"> {t('u.perKg')}</span>}</td>
-                <td className="num">{money(p.salePrice)}{p.unit === 'kg' && <span className="text-xs text-ink-muted"> {t('u.perKg')}</span>}</td>
+                <td className="num">{money(p.costPrice)}{p.unit !== 'pcs' && <span className="text-xs text-ink-muted"> {perUnit(p.unit)}</span>}</td>
+                <td className="num">{money(p.salePrice)}{p.unit !== 'pcs' && <span className="text-xs text-ink-muted"> {perUnit(p.unit)}</span>}</td>
                 <td className="num">{formatQty(p.stock, p.unit)} {p.stock === 0 ? <Badge kind="bad">{t('pr.out')}</Badge> : p.stock <= p.lowStockThreshold ? <Badge kind="warn">{t('pr.low')}</Badge> : null}</td>
                 <td className="whitespace-nowrap text-right">
                   <Button variant="quiet" onClick={() => setHistoryFor(p)}>{t('c.history')}</Button>
@@ -143,6 +143,7 @@ function ProductModal({ product, categories, onClose, onSaved }: { product: Prod
   const [imgChanged, setImgChanged] = useState(false);
   const set = (k: 'name' | 'sku' | 'category' | 'costPrice' | 'salePrice') => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
   const kg = f.unit === 'kg';
+  const ft = f.unit === 'ft';
 
   // Look for an existing product with the same SKU or name while the user types
   useEffect(() => {
@@ -198,16 +199,17 @@ function ProductModal({ product, categories, onClose, onSaved }: { product: Prod
         ))}
         <div className="grid grid-cols-2 gap-3">
           <div className="col-span-2">
-            <Field label={t('pr.soldBy')} hint={product ? t('pr.unitLocked') : kg ? t('pr.kgHint') : undefined}>
+            <Field label={t('pr.soldBy')} hint={product ? t('pr.unitLocked') : kg ? t('pr.kgHint') : ft ? t('pr.ftHint') : undefined}>
               <select className={inputCls} value={f.unit} disabled={!!product}
-                onChange={(e) => setF({ ...f, unit: e.target.value as 'pcs' | 'kg', stock: 0, lowStockThreshold: e.target.value === 'kg' ? 1 : 5 })}>
+                onChange={(e) => setF({ ...f, unit: e.target.value as 'pcs' | 'kg' | 'ft', stock: 0, lowStockThreshold: e.target.value === 'kg' ? 1 : e.target.value === 'ft' ? 10 : 5 })}>
                 <option value="pcs">{t('pr.pieces')}</option>
                 <option value="kg">{t('pr.weight')}</option>
+                <option value="ft">{t('pr.length')}</option>
               </select>
             </Field>
           </div>
-          <Field label={kg ? t('pr.costPerKg') : t('pr.costPrice')}><input className={inputCls} type="number" min="0" step="any" required value={f.costPrice} onChange={set('costPrice')} /></Field>
-          <Field label={kg ? t('pr.salePerKg') : t('pr.salePrice')}><input className={inputCls} type="number" min="0" step="any" required value={f.salePrice} onChange={set('salePrice')} /></Field>
+          <Field label={kg ? t('pr.costPerKg') : ft ? t('pr.costPerFt') : t('pr.costPrice')}><input className={inputCls} type="number" min="0" step="any" required value={f.costPrice} onChange={set('costPrice')} /></Field>
+          <Field label={kg ? t('pr.salePerKg') : ft ? t('pr.salePerFt') : t('pr.salePrice')}><input className={inputCls} type="number" min="0" step="any" required value={f.salePrice} onChange={set('salePrice')} /></Field>
           {!product && <div className="col-span-2"><Field label={t('pr.opening')}><QtyInput unit={f.unit} label={t('pr.opening')} value={f.stock} onChange={(v) => setF({ ...f, stock: v })} /></Field></div>}
           <div className="col-span-2"><Field label={t('pr.lowAt')}><QtyInput unit={f.unit} label={t('pr.lowAt')} value={f.lowStockThreshold} onChange={(v) => setF({ ...f, lowStockThreshold: v })} /></Field></div>
         </div>

@@ -80,6 +80,17 @@ export const en = {
   'pu.discount': 'Discount', 'pu.total': 'Bill total', 'pu.paidNow': 'Paid now', 'pu.paidFull': 'Paid in full', 'pu.goesDue': 'Added to what you owe',
   'pu.updateCost': 'Update product cost prices to these costs', 'pu.save': 'Save purchase', 'pu.view': 'View items', 'pu.detailTitle': 'Purchase {no}',
   'pu.saved': 'Purchase saved.', 'pu.items': 'Items', 'pu.qty': 'Quantity', 'pu.subtotal': 'Subtotal', 'pu.amountOnlyBill': 'This bill was saved as an amount only.', 'pu.billNo': 'Bill no. {no}',
+  // feet / inches
+  'u.ft': 'ft', 'u.in': 'in', 'u.perFt': '/ft', 'u.perFtLong': 'per foot',
+  'pr.ftOnly': 'Length (feet) only', 'pr.length': 'Length (feet)', 'pr.ftHint': 'Prices are per foot. Quantities can be entered in feet and inches.',
+  'pr.costPerFt': 'Cost price per foot', 'pr.salePerFt': 'Sale price per foot', 'sn.pricePerFt': 'Price per foot', 'pu.costPerFt': 'Cost per foot',
+  // manual subscription
+  'sub.manage': 'Subscription', 'sub.title': 'Subscription: {name}', 'sub.current': 'Now: {state}, {until}', 'sub.noneYet': 'no subscription',
+  'sub.plan': 'Plan', 'sub.noPlan': 'No plan (set by hand)', 'sub.applyModules': 'Also set the shop’s modules to this plan’s modules',
+  'sub.status': 'Status', 'sub.expiry': 'Valid until', 'sub.add30': '+30 days', 'sub.add90': '+90 days', 'sub.add365': '+1 year',
+  'sub.pastHint': 'A date in the past ends the subscription now.', 'sub.save': 'Save subscription', 'sub.delete': 'Delete subscription',
+  'sub.confirmDelete': 'Delete the subscription of {name}? They lose access to their modules immediately. Their data is kept, and you can give them a new subscription at any time.',
+  'sub.saved': 'Subscription updated.', 'sub.deleted': 'Subscription deleted.',
   // customer edit / due / statement / whatsapp
   'cu.confirmDelete': 'Delete {name}? Their past sales and payments stay in your records.',
   'cu.addPrevDue': 'Add previous due (optional)', 'cu.addPrevHint': 'Adds this amount to what the customer owes now (money owed from before). Leave empty to skip.',
@@ -98,7 +109,7 @@ export const en = {
   'err.DUPLICATE_SUPPLIER': '{name} is already in your suppliers.', 'err.SUPPLIER_HAS_DUES': 'You still owe this supplier money. Pay or correct the balance first.',
   'err.PURCHASE_EMPTY': 'Add at least one product or enter the bill amount.', 'err.PAID_EXCEEDS_TOTAL': 'Paid amount cannot be more than the total.',
   'err.PAYMENT_EXCEEDS_DUE': 'Amount is more than what you owe ({due}).', 'err.NEGATIVE_BALANCE': 'This change would make the balance negative.',
-  'err.QTY_TOO_SMALL': 'Quantity must be at least 1 gram (or 1 piece).',
+  'err.QTY_TOO_SMALL': 'Quantity must be at least 1 gram, 1 inch or 1 piece.',
   // photos
   'img.photo': 'Photo (optional)', 'img.upload': 'Upload photo', 'img.change': 'Change photo', 'img.remove': 'Remove', 'img.uploading': 'Uploading…',
   'img.hint': 'JPG, PNG or WebP. Photos are shrunk automatically.', 'img.unsupported': 'This file could not be read as a picture.',

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { QtyInput } from '@/components/QtyInput';
 import { CustomerPicker } from '@/components/pickers';
 import { Thumb } from '@/components/Thumb';
-import { formatQty, round2 } from '@/lib/units';
+import { formatQty, perUnit, perUnitLong, round2 } from '@/lib/units';
 import { Key, useI18n } from '@/lib/i18n';
 import { Badge, Button, Card, Empty, Field, inputCls, money, Notice, PageHeader } from '@/components/ui';
 import { api } from '@/lib/api';
@@ -68,7 +68,7 @@ export default function NewSale() {
               <button key={p._id} disabled={p.stock <= 0} onClick={() => add(p)} className="rounded-lg border border-ink-line bg-white flex items-center gap-3 p-3 text-left hover:border-brand disabled:cursor-not-allowed disabled:opacity-50">
                 <Thumb token={p.imageToken} name={p.name} size={52} />
                 <div className="min-w-0 flex-1"><div className="truncate font-medium">{p.name}</div>
-                <div className="num mt-1 flex items-center justify-between text-sm"><span>{money(p.salePrice)}{p.unit === 'kg' && ` ${t('u.perKg')}`}</span><span className="text-ink-muted">{p.stock <= 0 ? <Badge kind="bad">{t('pr.out')}</Badge> : formatQty(p.stock, p.unit)}</span></div></div>
+                <div className="num mt-1 flex items-center justify-between text-sm"><span>{money(p.salePrice)}{p.unit !== 'pcs' && ` ${perUnit(p.unit)}`}</span><span className="text-ink-muted">{p.stock <= 0 ? <Badge kind="bad">{t('pr.out')}</Badge> : formatQty(p.stock, p.unit)}</span></div></div>
               </button>
             ))}
           </div>
@@ -85,8 +85,8 @@ export default function NewSale() {
                   <div className="mt-1.5 flex flex-wrap items-center gap-2 text-sm">
                     <QtyInput unit={l.product.unit} value={l.quantity} onChange={(v) => patch(l.product._id, 'quantity', v)} />
                     <span className="text-ink-muted">×</span>
-                    <input aria-label={l.product.unit === 'kg' ? t('sn.pricePerKg') : t('sn.unitPrice')} className={`${inputCls} num !w-24`} type="number" min="0" step="any" value={l.unitPrice} onChange={(e) => patch(l.product._id, 'unitPrice', +e.target.value)} />
-                    {l.product.unit === 'kg' && <span className="text-xs text-ink-muted">{t('sn.perKg')}</span>}
+                    <input aria-label={l.product.unit === 'kg' ? t('sn.pricePerKg') : l.product.unit === 'ft' ? t('sn.pricePerFt') : t('sn.unitPrice')} className={`${inputCls} num !w-24`} type="number" min="0" step="any" value={l.unitPrice} onChange={(e) => patch(l.product._id, 'unitPrice', +e.target.value)} />
+                    {l.product.unit !== 'pcs' && <span className="text-xs text-ink-muted">{perUnitLong(l.product.unit)}</span>}
                     <span className="num ml-auto font-medium">{money(round2(l.quantity * l.unitPrice))}</span>
                   </div>
                   {l.quantity > l.product.stock && <p className="mt-1 text-xs text-bad">{t('sn.onlyLeft', { q: formatQty(l.product.stock, l.product.unit) })}</p>}
