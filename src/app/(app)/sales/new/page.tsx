@@ -39,7 +39,7 @@ export default function NewSale() {
 
   function add(p: Product) {
     setDone(null);
-    setLines((ls) => ls.find((l) => l.product._id === p._id) ? ls.map((l) => l.product._id === p._id ? { ...l, quantity: l.quantity + 1 } : l) : [...ls, { product: p, quantity: 1, unitPrice: p.salePrice }]);
+    setLines((ls) => ls.find((l) => l.product._id === p._id) ? ls.map((l) => l.product._id === p._id ? { ...l, quantity: l.quantity + 1 } : l) : [...ls, { product: p, quantity: 0, unitPrice: p.salePrice }]);
   }
   const patch = (id: string, k: 'quantity' | 'unitPrice', v: number) => setLines((ls) => ls.map((l) => l.product._id === id ? { ...l, [k]: v } : l));
 

@@ -38,7 +38,7 @@ export function PurchaseModal({ supplier, onClose, onSaved }: { supplier: { _id:
   const valid = total > 0 && (mode === 'amount' || lines.every((l) => l.quantity > 0));
 
   function addProduct(p: Product) {
-    setLines((ls) => (ls.find((l) => l.product._id === p._id) ? ls.map((l) => (l.product._id === p._id ? { ...l, quantity: l.quantity + 1 } : l)) : [...ls, { product: p, quantity: 1, unitCost: p.costPrice }]));
+    setLines((ls) => (ls.find((l) => l.product._id === p._id) ? ls.map((l) => (l.product._id === p._id ? { ...l, quantity: l.quantity + 1 } : l)) : [...ls, { product: p, quantity: 0, unitCost: p.costPrice }]));
   }
   const patch = (id: string, k: 'quantity' | 'unitCost', v: number) => setLines((ls) => ls.map((l) => (l.product._id === id ? { ...l, [k]: v } : l)));
 
