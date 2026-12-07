@@ -139,6 +139,7 @@ export const en = {
   'sh.allSales': 'All sales', 'sh.withDue': 'With due', 'sh.fullyPaid': 'Fully paid', 'sh.anyMethod': 'Any method', 'sh.invoice': 'Invoice',
   'sh.sales': 'Sales', 'sh.totalSold': 'Total sold', 'sh.received': 'Received', 'sh.addedDues': 'Added to dues', 'sh.profit': 'Profit',
   'sh.none': 'No sales match these filters.', 'sh.dayByDay': 'Day-by-day totals ({n} days)', 'sh.dues': 'Dues',
+  'sd.title': 'Invoice {no}',
   // customers
   'cu.title': 'Customers', 'cu.sub': '{amt} outstanding across {n} customers', 'cu.add': 'Add customer', 'cu.search': 'Search name or phone',
   'cu.dueOnly': 'With dues only', 'cu.none': 'No customers found. Add one to sell on credit and track what they owe.',

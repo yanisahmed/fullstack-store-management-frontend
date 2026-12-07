@@ -13,6 +13,11 @@ export interface Customer { _id: string; name: string; phone?: string; address?:
 export interface CategoryRow { _id: string; name: string; productCount: number }
 export interface LedgerEntry { _id: string; type: 'sale' | 'payment' | 'adjustment' | 'opening'; amount: number; balanceAfter: number; note?: string; createdAt: string }
 export interface SaleRow { _id: string; invoiceNo: string; total: number; paidAmount: number; dueAmount: number; paymentMethod: string; createdAt: string; customerId?: { name: string } }
+export interface SaleDetail {
+  _id: string; invoiceNo: string; subtotal: number; discount: number; total: number; paidAmount: number; dueAmount: number;
+  paymentMethod: string; createdAt: string; customerId?: { name: string; phone?: string };
+  items: { productId: string; name: string; sku: string; unit: 'pcs' | 'kg' | 'ft'; quantity: number; unitPrice: number }[];
+}
 export interface Plan { _id: string; name: string; code: string; priceBDT: number; durationDays: number; modules: ModuleName[]; isActive: boolean }
 export interface Paged<T> { items: T[]; total: number; page: number; pages: number }
 export interface SalesSummary {

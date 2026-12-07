@@ -141,6 +141,7 @@ export const bn = {
   'sh.allSales': 'সব বিক্রি', 'sh.withDue': 'বাকি আছে', 'sh.fullyPaid': 'পুরো পরিশোধিত', 'sh.anyMethod': 'যেকোনো পদ্ধতি', 'sh.invoice': 'ইনভয়েস',
   'sh.sales': 'বিক্রি', 'sh.totalSold': 'মোট বিক্রি', 'sh.received': 'পাওয়া গেছে', 'sh.addedDues': 'বাকিতে যোগ', 'sh.profit': 'লাভ',
   'sh.none': 'এই ফিল্টারে কোনো বিক্রি মেলেনি।', 'sh.dayByDay': 'দিন অনুযায়ী মোট ({n} দিন)', 'sh.dues': 'বাকি',
+  'sd.title': 'ইনভয়েস {no}',
   // customers
   'cu.title': 'কাস্টমার', 'cu.sub': '{n} জন কাস্টমারের কাছে মোট {amt} বাকি', 'cu.add': 'কাস্টমার যোগ করুন', 'cu.search': 'নাম বা ফোন দিয়ে খুঁজুন',
   'cu.dueOnly': 'শুধু বাকি আছে এমন', 'cu.none': 'কোনো কাস্টমার পাওয়া যায়নি। বাকিতে বিক্রি ও হিসাব রাখতে একজন যোগ করুন।',

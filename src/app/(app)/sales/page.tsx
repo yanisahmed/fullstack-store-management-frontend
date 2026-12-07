@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { DateFilter } from '@/components/DateFilter';
+import { SaleDetailModal } from '@/components/SaleDetailModal';
 import { Button, Card, Empty, fmtDate, inputCls, Loading, money, Notice, PageHeader, Table } from '@/components/ui';
 import { buildQuery, dateParams, defaultDateFilter } from '@/lib/dateFilter';
 import { Key, useI18n } from '@/lib/i18n';
@@ -16,6 +17,7 @@ export default function SalesHistory() {
   const [q, setQ] = useState('');
   const [dq, setDq] = useState('');
   const [page, setPage] = useState(1);
+  const [openId, setOpenId] = useState('');
   useEffect(() => { const timer = setTimeout(() => setDq(q), 300); return () => clearTimeout(timer); }, [q]);
 
   const filters = { ...dateParams(date), status, paymentMethod: method, q: dq };
@@ -56,7 +58,7 @@ export default function SalesHistory() {
           <Table head={[t('sh.invoice'), t('c.date'), t('th.customer'), t('c.method'), t('c.total'), t('c.paid'), t('c.due')]}>
             {list.data.items.map((r) => (
               <tr key={r._id}>
-                <td className="num font-medium">{r.invoiceNo}</td><td className="whitespace-nowrap">{fmtDate(r.createdAt)}</td><td>{r.customerId?.name ?? t('c.walkin')}</td><td>{t(`pm.${r.paymentMethod}` as Key)}</td>
+                <td className="num font-medium"><button className="text-brand hover:underline" onClick={() => setOpenId(r._id)}>{r.invoiceNo}</button></td><td className="whitespace-nowrap">{fmtDate(r.createdAt)}</td><td>{r.customerId?.name ?? t('c.walkin')}</td><td>{t(`pm.${r.paymentMethod}` as Key)}</td>
                 <td className="num">{money(r.total)}</td><td className="num">{money(r.paidAmount)}</td><td className={`num ${r.dueAmount ? 'font-medium text-marigold' : 'text-ink-muted'}`}>{money(r.dueAmount)}</td>
               </tr>
             ))}
@@ -83,6 +85,8 @@ export default function SalesHistory() {
           </Card>
         </details>
       )}
+
+      {openId && <SaleDetailModal id={openId} onClose={() => setOpenId('')} />}
     </>
   );
 }
