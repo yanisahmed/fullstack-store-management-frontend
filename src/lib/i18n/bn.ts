@@ -38,6 +38,7 @@ export const bn = {
   'd.profitMonth': 'এই মাসের লাভ', 'd.owe': 'কাস্টমারদের কাছে পাবেন', 'd.products': 'পণ্য', 'd.inStock': 'স্টকে আছে',
   'd.stockValue': 'স্টকের মূল্য (ক্রয়মূল্যে)', 'd.low': 'কমে আসছে', 'd.allAbove': 'সব পণ্য সতর্কতা সীমার উপরে আছে।',
   'd.unpaid': 'অনাদায়ী বাকি', 'd.nobody': 'এখন কারও কাছে কিছু পাবেন না।', 'd.recent': 'সাম্প্রতিক বিক্রি',
+  'd.todaySales': 'আজকের বিক্রি',
   'd.noSales': 'এখনো কোনো বিক্রি নেই।', 'd.firstSale': 'প্রথম বিক্রি করুন', 'd.left': 'বাকি আছে', 'd.out': 'স্টক নেই', 'd.lowBadge': 'কম',
   'th.product': 'পণ্য', 'th.invoice': 'ইনভয়েস', 'th.customer': 'কাস্টমার',
   // dashboard customize
@@ -46,6 +47,7 @@ export const bn = {
   'w.today': 'আজ', 'w.month': 'এই মাস', 'w.profit': 'এই মাসের লাভ', 'w.owe': 'কাস্টমারদের কাছে পাবেন',
   'w.owed': 'সাপ্লায়ারদের দিতে হবে', 'w.products': 'পণ্য', 'w.inStock': 'স্টকে আছে', 'w.stockValue': 'স্টকের মূল্য (ক্রয়মূল্যে)',
   'w.low': 'কমে আসছে', 'w.unpaid': 'অনাদায়ী বাকি', 'w.oweList': 'যাদের টাকা দিতে হবে', 'w.recent': 'সাম্প্রতিক বিক্রি',
+  'w.salesSummary': 'আজকের বিক্রির সারসংক্ষেপ', 'w.salesList': 'আজকের বিক্রির তালিকা',
   // products
   'pr.title': 'পণ্য', 'pr.sub': 'আপনার সব পণ্য, সাথে সরাসরি স্টকের হিসাব।', 'pr.add': 'পণ্য যোগ করুন',
   'pr.search': 'নাম বা SKU দিয়ে খুঁজুন', 'pr.allCats': 'সব ক্যাটাগরি', 'pr.pcsAndKg': 'পিস ও ওজন দুটোই', 'pr.pcsOnly': 'শুধু পিস',

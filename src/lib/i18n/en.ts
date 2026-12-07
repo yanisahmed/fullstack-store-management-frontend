@@ -36,6 +36,7 @@ export const en = {
   'd.profitMonth': 'Profit this month', 'd.owe': 'Customers owe you', 'd.products': 'Products', 'd.inStock': 'In stock',
   'd.stockValue': 'Stock value (at cost)', 'd.low': 'Running low', 'd.allAbove': 'All products are above their low-stock level.',
   'd.unpaid': 'Unpaid dues', 'd.nobody': 'Nobody owes you anything right now.', 'd.recent': 'Recent sales',
+  'd.todaySales': "Today's sales",
   'd.noSales': 'No sales yet.', 'd.firstSale': 'Make your first sale', 'd.left': 'Left', 'd.out': 'Out of stock', 'd.lowBadge': 'Low',
   'th.product': 'Product', 'th.invoice': 'Invoice', 'th.customer': 'Customer',
   // dashboard customize
@@ -44,6 +45,7 @@ export const en = {
   'w.today': 'Today', 'w.month': 'This month', 'w.profit': 'Profit this month', 'w.owe': 'Customers owe you',
   'w.owed': 'You owe suppliers', 'w.products': 'Products', 'w.inStock': 'In stock', 'w.stockValue': 'Stock value (at cost)',
   'w.low': 'Running low', 'w.unpaid': 'Unpaid dues', 'w.oweList': 'Suppliers you owe', 'w.recent': 'Recent sales',
+  'w.salesSummary': "Today's sales summary", 'w.salesList': "Today's sales list",
   // products
   'pr.title': 'Products', 'pr.sub': 'Everything you sell, with live stock levels.', 'pr.add': 'Add product',
   'pr.search': 'Search name or SKU', 'pr.allCats': 'All categories', 'pr.pcsAndKg': 'Pieces and weight', 'pr.pcsOnly': 'Pieces only',

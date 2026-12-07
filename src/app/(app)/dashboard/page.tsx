@@ -1,7 +1,8 @@
 'use client';
 import Link from 'next/link';
 import { ReactElement, useEffect, useState } from 'react';
-import { Badge, Button, Card, Empty, Loading, Modal, money, PageHeader, Table } from '@/components/ui';
+import { SaleDetailModal } from '@/components/SaleDetailModal';
+import { Badge, Button, Card, Empty, fmtDate, Loading, Modal, money, PageHeader, Table } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { Key, useI18n } from '@/lib/i18n';
 import { Customer, Paged, SaleRow, SalesSummary, Supplier } from '@/lib/types';
@@ -10,7 +11,7 @@ import { useFetch } from '@/lib/useFetch';
 
 interface StockSummary { totals: { products: number; pcs: number; kg: number; ft: number; costValue: number; retailValue: number }; outOfStock: number; lowStock: { _id: string; name: string; unit: 'pcs' | 'kg' | 'ft'; stock: number; lowStockThreshold: number }[] }
 
-type WidgetId = 'today' | 'month' | 'profit' | 'owe' | 'owed' | 'products' | 'inStock' | 'stockValue' | 'low' | 'unpaid' | 'oweList' | 'recent';
+type WidgetId = 'salesSummary' | 'salesList' | 'month' | 'profit' | 'owe' | 'owed' | 'products' | 'inStock' | 'stockValue' | 'low' | 'unpaid' | 'oweList';
 
 interface Widget { id: WidgetId; label: Key; available: boolean }
 
@@ -21,7 +22,7 @@ export default function Dashboard() {
   const { t } = useI18n();
   const stock = useFetch<StockSummary>(hasModule('products') ? '/products/stock-summary' : null);
   const dues = useFetch<Customer[]>(hasModule('customers') ? '/customers?hasDue=true' : null);
-  const sales = useFetch<Paged<SaleRow>>(hasModule('sales') ? '/sales?limit=6' : null);
+  const sales = useFetch<Paged<SaleRow>>(hasModule('sales') ? '/sales?limit=10&preset=today' : null);
   const today = useFetch<SalesSummary>(hasModule('sales') ? '/sales/summary?preset=today' : null);
   const month = useFetch<SalesSummary>(hasModule('sales') ? '/sales/summary?preset=this_month' : null);
   const owes = hasModule('suppliers') && isRole('admin', 'manager');
@@ -32,6 +33,7 @@ export default function Dashboard() {
   const [hidden, setHidden] = useState<Set<WidgetId>>(new Set());
   const [ready, setReady] = useState(false);
   const [customizing, setCustomizing] = useState(false);
+  const [openId, setOpenId] = useState('');
 
   useEffect(() => {
     try {
@@ -51,26 +53,28 @@ export default function Dashboard() {
   const products = hasModule('products');
   const customers = hasModule('customers');
   const salesMod = hasModule('sales');
+  const s = today.data;
 
-  const stats: Widget[] = [
-    { id: 'today', label: 'w.today', available: salesMod },
-    { id: 'month', label: 'w.month', available: salesMod },
-    { id: 'profit', label: 'w.profit', available: salesMod },
-    { id: 'owe', label: 'w.owe', available: customers },
-    { id: 'owed', label: 'w.owed', available: owes },
-    { id: 'products', label: 'w.products', available: products },
-    { id: 'inStock', label: 'w.inStock', available: products },
-    { id: 'stockValue', label: 'w.stockValue', available: products },
-  ];
-  const sections: Widget[] = [
-    { id: 'low', label: 'w.low', available: products },
-    { id: 'unpaid', label: 'w.unpaid', available: customers },
-    { id: 'oweList', label: 'w.oweList', available: owes },
-    { id: 'recent', label: 'w.recent', available: salesMod },
+  const widgets: { group: Key; list: Widget[] }[] = [
+    { group: 'd.stats', list: [
+      { id: 'salesSummary', label: 'w.salesSummary', available: salesMod },
+      { id: 'month', label: 'w.month', available: salesMod },
+      { id: 'profit', label: 'w.profit', available: salesMod },
+      { id: 'owe', label: 'w.owe', available: customers },
+      { id: 'owed', label: 'w.owed', available: owes },
+      { id: 'products', label: 'w.products', available: products },
+      { id: 'inStock', label: 'w.inStock', available: products },
+      { id: 'stockValue', label: 'w.stockValue', available: products },
+    ] },
+    { group: 'd.sections', list: [
+      { id: 'salesList', label: 'w.salesList', available: salesMod },
+      { id: 'low', label: 'w.low', available: products },
+      { id: 'unpaid', label: 'w.unpaid', available: customers },
+      { id: 'oweList', label: 'w.oweList', available: owes },
+    ] },
   ];
 
   const cards = [
-    today.data && { id: 'today' as WidgetId, node: <Stat label={t('d.today', { n: today.data.count })} value={money(today.data.total)} /> },
     month.data && { id: 'month' as WidgetId, node: <Stat label={t('d.month', { n: month.data.count })} value={money(month.data.total)} /> },
     month.data?.profit !== undefined && { id: 'profit' as WidgetId, node: <Stat label={t('d.profitMonth')} value={money(month.data.profit)} /> },
     customers && dues.data && { id: 'owe' as WidgetId, node: <Stat label={t('d.owe')} value={money(totalDue)} warn={totalDue > 0} /> },
@@ -87,6 +91,33 @@ export default function Dashboard() {
         action={<Button variant="ghost" onClick={() => setCustomizing(true)}>{t('d.customize')}</Button>} />
       {!hasModule('products') && !hasModule('sales') && !hasModule('customers') && (
         <Card><Empty>{t('d.noModules')} <Link href="/billing" className="font-medium text-brand">{t('d.choosePlan')}</Link> {t('d.toStart')}</Empty></Card>
+      )}
+
+      {/* Today's sales: the same summary strip and full table as the sales history page */}
+      {salesMod && show('salesSummary') && s && (
+        <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+          <Stat label={t('sh.sales')} value={String(s.count)} />
+          <Stat label={t('sh.totalSold')} value={money(s.total)} />
+          <Stat label={t('sh.received')} value={money(s.paid)} />
+          <Stat label={t('sh.addedDues')} value={money(s.due)} warn={s.due > 0} />
+          {s.profit !== undefined && <Stat label={t('sh.profit')} value={money(s.profit)} />}
+        </div>
+      )}
+
+      {salesMod && show('salesList') && (
+        <Card className="mb-6">
+          <h2 className="px-4 pt-4 font-semibold">{t('d.todaySales')}</h2>
+          {sales.loading ? <Loading /> : !sales.data?.items.length ? <Empty>{t('d.noSales')} <Link href="/sales/new" className="font-medium text-brand">{t('d.firstSale')}</Link></Empty> : (
+            <Table head={[t('sh.invoice'), t('c.date'), t('th.customer'), t('c.method'), t('c.total'), t('c.paid'), t('c.due')]}>
+              {sales.data.items.map((r) => (
+                <tr key={r._id}>
+                  <td className="num font-medium"><button className="text-brand hover:underline" onClick={() => setOpenId(r._id)}>{r.invoiceNo}</button></td><td className="whitespace-nowrap">{fmtDate(r.createdAt)}</td><td>{r.customerId?.name ?? t('c.walkin')}</td><td>{t(`pm.${r.paymentMethod}` as Key)}</td>
+                  <td className="num">{money(r.total)}</td><td className="num">{money(r.paidAmount)}</td><td className={`num ${r.dueAmount ? 'font-medium text-marigold' : 'text-ink-muted'}`}>{money(r.dueAmount)}</td>
+                </tr>
+              ))}
+            </Table>
+          )}
+        </Card>
       )}
 
       {ready && visibleCards.length > 0 && (
@@ -132,32 +163,20 @@ export default function Dashboard() {
             )}
           </Card>
         )}
-        {salesMod && show('recent') && (
-          <Card className="xl:col-span-2">
-            <h2 className="px-4 pt-4 font-semibold">{t('d.recent')}</h2>
-            {sales.loading ? <Loading /> : !sales.data?.items.length ? <Empty>{t('d.noSales')} <Link href="/sales/new" className="font-medium text-brand">{t('d.firstSale')}</Link></Empty> : (
-              <Table head={[t('th.invoice'), t('th.customer'), t('c.total'), t('c.due')]}>
-                {sales.data.items.map((s) => (
-                  <tr key={s._id}><td className="num">{s.invoiceNo}</td><td>{s.customerId?.name ?? t('c.walkin')}</td><td className="num">{money(s.total)}</td><td className={`num ${s.dueAmount ? 'text-marigold' : 'text-ink-muted'}`}>{money(s.dueAmount)}</td></tr>
-                ))}
-              </Table>
-            )}
-          </Card>
-        )}
       </div>
 
       {customizing && (
         <Modal title={t('d.customizeTitle')} onClose={() => setCustomizing(false)}>
           <p className="mb-4 text-sm text-ink-muted">{t('d.customizeHint')}</p>
           <div className="space-y-4">
-            {([['d.stats', stats], ['d.sections', sections]] as [Key, Widget[]][]).map(([groupLabel, widgets]) => {
-              const list = widgets.filter((w) => w.available);
-              if (!list.length) return null;
+            {widgets.map(({ group, list }) => {
+              const shown = list.filter((w) => w.available);
+              if (!shown.length) return null;
               return (
-                <fieldset key={groupLabel}>
-                  <legend className="mb-2 text-sm font-medium text-ink-soft">{t(groupLabel)}</legend>
+                <fieldset key={group}>
+                  <legend className="mb-2 text-sm font-medium text-ink-soft">{t(group)}</legend>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    {list.map((w) => (
+                    {shown.map((w) => (
                       <label key={w.id} className="flex cursor-pointer items-center gap-2.5 rounded-md border border-ink-line px-3 py-2 text-sm hover:bg-paper">
                         <input type="checkbox" checked={show(w.id)} onChange={() => toggle(w.id)} />
                         {t(w.label)}
@@ -174,6 +193,8 @@ export default function Dashboard() {
           </div>
         </Modal>
       )}
+
+      {openId && <SaleDetailModal id={openId} onClose={() => setOpenId('')} />}
     </>
   );
 }
