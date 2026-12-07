@@ -38,6 +38,12 @@ export const en = {
   'd.unpaid': 'Unpaid dues', 'd.nobody': 'Nobody owes you anything right now.', 'd.recent': 'Recent sales',
   'd.noSales': 'No sales yet.', 'd.firstSale': 'Make your first sale', 'd.left': 'Left', 'd.out': 'Out of stock', 'd.lowBadge': 'Low',
   'th.product': 'Product', 'th.invoice': 'Invoice', 'th.customer': 'Customer',
+  // dashboard customize
+  'd.customize': 'Customize', 'd.customizeTitle': 'Customize dashboard', 'd.customizeHint': 'Choose which sections to show.',
+  'd.reset': 'Show all', 'd.stats': 'Summary cards', 'd.sections': 'Lists',
+  'w.today': 'Today', 'w.month': 'This month', 'w.profit': 'Profit this month', 'w.owe': 'Customers owe you',
+  'w.owed': 'You owe suppliers', 'w.products': 'Products', 'w.inStock': 'In stock', 'w.stockValue': 'Stock value (at cost)',
+  'w.low': 'Running low', 'w.unpaid': 'Unpaid dues', 'w.oweList': 'Suppliers you owe', 'w.recent': 'Recent sales',
   // products
   'pr.title': 'Products', 'pr.sub': 'Everything you sell, with live stock levels.', 'pr.add': 'Add product',
   'pr.search': 'Search name or SKU', 'pr.allCats': 'All categories', 'pr.pcsAndKg': 'Pieces and weight', 'pr.pcsOnly': 'Pieces only',
