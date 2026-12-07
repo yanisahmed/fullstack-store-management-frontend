@@ -1,12 +1,13 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ReactNode, useState } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { useAuth } from '@/lib/auth';
 import { Key, useI18n } from '@/lib/i18n';
 import { LanguageSwitch } from './LanguageSwitch';
 import { ModuleName } from '@/lib/types';
 import { useFetch } from '@/lib/useFetch';
+import { onUnreadChange } from '@/lib/notifications';
 import { fmtDate } from './ui';
 
 interface NavItem { href: string; label: Key; module?: ModuleName; roles?: ('admin' | 'manager' | 'superuser')[] }
@@ -33,6 +34,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const superuser = isRole('superuser');
   const unread = useFetch<{ unreadCount: number }>(hasModule('notifications') && !superuser ? '/notifications?unread=true' : null);
+  const refreshUnread = unread.reload;
+  useEffect(() => onUnreadChange(refreshUnread), [refreshUnread]);
   const nav = (superuser ? ADMIN_NAV : STORE_NAV).filter((n) => !n.roles || isRole(...n.roles));
   const active = (h: string) => (h === '/sales' ? path === '/sales' : path === h || path.startsWith(h + '/'));
 

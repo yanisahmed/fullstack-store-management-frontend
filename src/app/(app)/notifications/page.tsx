@@ -6,6 +6,7 @@ import { Button, Card, Empty, fmtDate, inputCls, Loading, money, Notice, PageHea
 import { api } from '@/lib/api';
 import { buildQuery, dateParams, defaultDateFilter } from '@/lib/dateFilter';
 import { dateLocale, Key, useI18n } from '@/lib/i18n';
+import { notifyUnreadChanged } from '@/lib/notifications';
 import { formatQty } from '@/lib/units';
 import { useFetch } from '@/lib/useFetch';
 
@@ -29,8 +30,13 @@ export default function Notifications() {
   const [type, setType] = useState('');
   const [unread, setUnread] = useState(false);
   const { data, loading, error, reload } = useFetch<{ unreadCount: number; items: N[] }>(`/notifications?${buildQuery({ ...dateParams(date), type, unread })}`);
-  const markRead = async (id: string) => { await api(`/notifications/${id}/read`, { method: 'PATCH' }); reload(); };
-  const markAll = async () => { await api('/notifications/read-all', { method: 'PATCH' }); reload(); };
+  const markRead = async (id: string) => { await api(`/notifications/${id}/read`, { method: 'PATCH' }); notifyUnreadChanged(); reload(); };
+  const markAll = async () => { await api('/notifications/read-all', { method: 'PATCH' }); notifyUnreadChanged(); reload(); };
+  const remove = async (id: string) => {
+    if (!confirm(t('no.confirmDelete'))) return;
+    await api(`/notifications/${id}`, { method: 'DELETE' });
+    notifyUnreadChanged(); reload();
+  };
   return (
     <>
       <PageHeader title={t('no.title')} sub={data ? t('no.unread', { n: data.unreadCount }) : undefined} action={!!data?.unreadCount && <Button variant="ghost" onClick={markAll}>{t('no.markAll')}</Button>} />
@@ -51,7 +57,10 @@ export default function Notifications() {
                   {r.message && <div className="text-sm text-ink-muted">{r.message}</div>}
                   <div className="mt-0.5 text-xs text-ink-muted">{new Date(n.createdAt).toLocaleString(dateLocale())}</div>
                 </div>
-                {!n.isRead && <Button variant="quiet" onClick={() => markRead(n._id)}>{t('no.markRead')}</Button>}
+                <div className="flex shrink-0 items-center gap-1">
+                  {!n.isRead && <Button variant="quiet" onClick={() => markRead(n._id)}>{t('no.markRead')}</Button>}
+                  <Button variant="quiet" className="!text-bad" onClick={() => remove(n._id)} aria-label={t('c.delete')}>{t('c.delete')}</Button>
+                </div>
               </li>
             ); })}
           </ul>

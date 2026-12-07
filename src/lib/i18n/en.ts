@@ -157,6 +157,7 @@ export const en = {
   'nf.subscription.t': 'Subscription activated', 'nf.subscription.m': '{plan} is active until {date}',
   'no.title': 'Notifications', 'no.unread': '{n} unread', 'no.markAll': 'Mark all as read', 'no.markRead': 'Mark read', 'no.kind': 'Kind',
   'no.allKinds': 'All kinds', 'no.unreadOnly': 'Unread only', 'no.empty': 'Nothing here for these filters. Low-stock, due and payment alerts appear here.',
+  'no.confirmDelete': 'Delete this notification?',
   'nt.low_stock': 'Low stock', 'nt.customer_due': 'New dues', 'nt.payment_received': 'Payments', 'nt.subscription': 'Subscription', 'nt.system': 'System',
   // team
   'tm.title': 'Team', 'tm.sub': 'Give each person only the access they need. A person can have more than one role.',

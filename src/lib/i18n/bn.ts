@@ -159,6 +159,7 @@ export const bn = {
   'nf.subscription.t': 'সাবস্ক্রিপশন চালু হয়েছে', 'nf.subscription.m': '{plan} চালু আছে {date} পর্যন্ত',
   'no.title': 'নোটিফিকেশন', 'no.unread': '{n}টি না-পড়া', 'no.markAll': 'সব পড়া হয়েছে চিহ্নিত করুন', 'no.markRead': 'পড়া হয়েছে', 'no.kind': 'ধরন',
   'no.allKinds': 'সব ধরন', 'no.unreadOnly': 'শুধু না-পড়া', 'no.empty': 'এই ফিল্টারে কিছু নেই। স্টক কম, বাকি ও পেমেন্টের খবর এখানে আসবে।',
+  'no.confirmDelete': 'এই নোটিফিকেশনটি মুছে ফেলবেন?',
   'nt.low_stock': 'স্টক কম', 'nt.customer_due': 'নতুন বাকি', 'nt.payment_received': 'পেমেন্ট', 'nt.subscription': 'সাবস্ক্রিপশন', 'nt.system': 'সিস্টেম',
   // team
   'tm.title': 'টিম', 'tm.sub': 'প্রত্যেককে শুধু প্রয়োজনীয় অনুমতি দিন। একজনের একাধিক ভূমিকা থাকতে পারে।',
